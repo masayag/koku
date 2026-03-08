@@ -222,6 +222,17 @@ app.conf.beat_schedule["delayed_tasks_trigger"] = {
     "schedule": trigger_delayed_tasks_schedule,
 }
 
+if ENVIRONMENT.bool("THANOS_BRIDGE_ENABLED", default=False):
+    bridge_fallback = validate_cron_expression("0 */6 * * *")
+    bridge_expression = ENVIRONMENT.get_value("THANOS_BRIDGE_SCHEDULE", default=bridge_fallback)
+    THANOS_BRIDGE_CRON = validate_cron_expression(bridge_expression, bridge_fallback)
+    bridge_schedule = crontab(*THANOS_BRIDGE_CRON.split(" ", 5))
+    app.conf.beat_schedule["run-thanos-bridge"] = {
+        "task": "masu.celery.tasks.run_thanos_bridge",
+        "schedule": bridge_schedule,
+        "kwargs": {},
+    }
+
 
 # Celery timeout if broker is unavailable to avoid blocking indefinitely
 app.conf.broker_transport_options = {"max_retries": 4, "interval_start": 0, "interval_step": 0.5, "interval_max": 3}

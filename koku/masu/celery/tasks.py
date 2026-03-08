@@ -508,3 +508,10 @@ def get_celery_queue_items(self, queue_name=None, task_name=None):
 def trigger_delayed_tasks(*args, **kwargs):
     """Removes the expired records starting the delayed celery tasks."""
     DelayedCeleryTasks.trigger_delayed_tasks()
+
+
+@celery_app.task(name="masu.celery.tasks.run_thanos_bridge", queue=DEFAULT)
+def run_thanos_bridge():
+    from masu.external.thanos_bridge.bridge import run_bridge
+
+    run_bridge()
