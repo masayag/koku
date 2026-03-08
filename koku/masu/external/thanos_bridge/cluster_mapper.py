@@ -18,7 +18,7 @@ class ClusterInfo:
 def get_active_ocp_clusters():
     active_clusters = []
     sources = (
-        Sources.objects.select_related("provider")
+        Sources.objects.select_related("provider", "provider__authentication", "provider__customer")
         .filter(
             provider__type=Provider.PROVIDER_OCP,
             pending_delete=False,
@@ -37,7 +37,7 @@ def get_active_ocp_clusters():
         if not cluster_id:
             continue
 
-        schema_name = provider.account.get("schema_name", "")
+        schema_name = provider.customer.schema_name if provider.customer else ""
         active_clusters.append(
             ClusterInfo(
                 cluster_id=cluster_id,

@@ -253,7 +253,7 @@ POD_QUERIES: list[QueryDefinition] = [
         promql=(
             "sum by (pod, namespace, node)"
             " (rate(container_cpu_usage_seconds_total"
-            "{container!='', container!='POD', pod!='', namespace!='', node!=''}[5m]))"
+            "{container!='', container!='POD', pod!='', namespace!='', node!=''}[15m]))"
         ),
         metric_key=_POD_VALUE_METRIC_KEY,
         row_key=_POD_ROW_KEY,
@@ -370,7 +370,7 @@ VM_QUERIES: list[QueryDefinition] = [
         promql=(
             "sum by (name, namespace)"
             " (rate(kubevirt_vmi_cpu_usage_seconds_total"
-            "{name!='', namespace!=''}[5m]))"
+            "{name!='', namespace!=''}[15m]))"
             " * on (name, namespace) group_left"
             " max by (name, namespace)"
             " (kubevirt_vmi_info{phase='running'})"
@@ -421,7 +421,7 @@ VM_QUERIES: list[QueryDefinition] = [
         promql=(
             "sum by (name, namespace)"
             " (sum_over_time(kubevirt_vmi_memory_used_bytes"
-            "{name!='', namespace!=''}[5m]))"
+            "{name!='', namespace!=''}[15m]))"
             " * on (name, namespace) group_left"
             " max by (name, namespace)"
             " (kubevirt_vmi_info{phase='running'})"
