@@ -7,6 +7,10 @@ from unittest import TestCase
 
 from koku.feature_flags import fallback_development_true
 from koku.feature_flags import MockUnleashClient
+from koku.unleash_flag_names import DISABLE_INGRESS_RATE_LIMIT_FLAG
+from koku.unleash_flag_names import OCP_GPU_COST_MODEL_UNLEASH_FLAG
+
+_TEST_UNKNOWN_UNLEASH_FLAG = "cost-management.backend.some-other-flag"
 
 
 class MockUnleashClientTest(TestCase):
@@ -21,12 +25,12 @@ class MockUnleashClientTest(TestCase):
 
     def test_onprem_gpu_flag_returns_true(self):
         """Override map returns True for ocp_gpu_cost_model regardless of fallback."""
-        result = self.client.is_enabled("cost-management.backend.ocp_gpu_cost_model")
+        result = self.client.is_enabled(OCP_GPU_COST_MODEL_UNLEASH_FLAG)
         self.assertTrue(result)
 
     def test_onprem_ingress_rate_limit_flag_returns_true(self):
         """Override map returns True for disable-ingress-rate-limit."""
-        result = self.client.is_enabled("cost-management.backend.disable-ingress-rate-limit")
+        result = self.client.is_enabled(DISABLE_INGRESS_RATE_LIMIT_FLAG)
         self.assertTrue(result)
 
     def test_override_takes_precedence_over_fallback(self):
@@ -36,7 +40,7 @@ class MockUnleashClientTest(TestCase):
             return False
 
         result = self.client.is_enabled(
-            "cost-management.backend.ocp_gpu_cost_model",
+            OCP_GPU_COST_MODEL_UNLEASH_FLAG,
             fallback_function=always_false,
         )
         self.assertTrue(result)
@@ -44,14 +48,14 @@ class MockUnleashClientTest(TestCase):
     def test_unlisted_flag_with_fallback_uses_fallback(self):
         """Flags not in the override map still delegate to fallback_function."""
         result = self.client.is_enabled(
-            "cost-management.backend.some-other-flag",
+            _TEST_UNKNOWN_UNLEASH_FLAG,
             fallback_function=fallback_development_true,
         )
         self.assertTrue(result)
 
     def test_unlisted_flag_without_fallback_returns_false(self):
         """Flags not in the override map and with no fallback return False."""
-        result = self.client.is_enabled("cost-management.backend.some-other-flag")
+        result = self.client.is_enabled(_TEST_UNKNOWN_UNLEASH_FLAG)
         self.assertFalse(result)
 
     def test_unlisted_flag_non_development_fallback_returns_false(self):
@@ -62,7 +66,7 @@ class MockUnleashClientTest(TestCase):
             instance_id="test-instance",
         )
         result = client.is_enabled(
-            "cost-management.backend.some-other-flag",
+            _TEST_UNKNOWN_UNLEASH_FLAG,
             fallback_function=fallback_development_true,
         )
         self.assertFalse(result)
@@ -76,7 +80,7 @@ class MockUnleashClientTest(TestCase):
             return True
 
         self.client.is_enabled(
-            "cost-management.backend.some-other-flag",
+            _TEST_UNKNOWN_UNLEASH_FLAG,
             context={"schema": "org1234567"},
             fallback_function=capture_fallback,
         )

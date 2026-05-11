@@ -13,6 +13,8 @@ from api.utils import DateHelper
 from koku import celery_app
 from koku import settings
 from koku.feature_flags import UNLEASH_CLIENT
+from koku.unleash_flag_names import SUBS_DATA_EXTRACTION_FLAG
+from koku.unleash_flag_names import SUBS_DATA_MESSAGING_FLAG
 from masu.database.report_manifest_db_accessor import ReportManifestDBAccessor
 from subs.subs_data_extractor import SUBSDataExtractor
 from subs.subs_data_messenger import SUBSDataMessenger
@@ -31,7 +33,7 @@ def enable_subs_extraction(schema_name: str, metered: str) -> bool:  # pragma: n
     context = {"schema": schema_name}
     LOG.info(log_json(msg="enable_subs_extraction context", context=context))
     return bool(
-        UNLEASH_CLIENT.is_enabled("cost-management.backend.subs-data-extraction", context)
+        UNLEASH_CLIENT.is_enabled(SUBS_DATA_EXTRACTION_FLAG, context)
         or settings.ENABLE_SUBS_DEBUG
         or metered == "rhel"
     )
@@ -42,7 +44,7 @@ def enable_subs_messaging(schema_name: str) -> bool:  # pragma: no cover
     context = {"schema": schema_name}
     LOG.info(log_json(msg="enable_subs_messaging context", context=context))
     return bool(
-        UNLEASH_CLIENT.is_enabled("cost-management.backend.subs-data-messaging", context) or settings.ENABLE_SUBS_DEBUG
+        UNLEASH_CLIENT.is_enabled(SUBS_DATA_MESSAGING_FLAG, context) or settings.ENABLE_SUBS_DEBUG
     )
 
 

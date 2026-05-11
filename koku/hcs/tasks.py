@@ -18,6 +18,7 @@ from hcs.daily_report import ReportHCS
 from koku import celery_app
 from koku import settings
 from koku.feature_flags import UNLEASH_CLIENT
+from koku.unleash_flag_names import HCS_DATA_PROCESSOR_FLAG
 from masu.database.report_manifest_db_accessor import ReportManifestDBAccessor
 
 LOG = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ def enable_hcs_processing(schema_name: str) -> bool:  # pragma: no cover
     context = {"schema": schema_name}
     LOG.info(f"enable_hcs_processing context: {context}")
     return bool(
-        UNLEASH_CLIENT.is_enabled("cost-management.backend.hcs-data-processor", context) or settings.ENABLE_HCS_DEBUG
+        UNLEASH_CLIENT.is_enabled(HCS_DATA_PROCESSOR_FLAG, context) or settings.ENABLE_HCS_DEBUG
     )
 
 
