@@ -8,6 +8,9 @@ import logging
 from django.conf import settings
 
 from .env import ENVIRONMENT
+from .unleash_flag_names import DISABLE_INGRESS_RATE_LIMIT_FLAG
+from .unleash_flag_names import OCP_GPU_COST_MODEL_UNLEASH_FLAG
+from .unleash_flag_names import OVERRIDE_CUSTOMER_GROUP_BY_LIMIT_FLAG
 
 LOG = logging.getLogger(__name__)
 
@@ -30,9 +33,9 @@ class MockUnleashClient:
     """Mock Unleash Client for ONPREM mode."""
 
     ONPREM_FLAG_DEFAULTS = {
-        "cost-management.backend.ocp_gpu_cost_model": True,
-        "cost-management.backend.disable-ingress-rate-limit": True,
-        "cost-management.backend.override_customer_group_by_limit": False,
+        OCP_GPU_COST_MODEL_UNLEASH_FLAG: True,
+        DISABLE_INGRESS_RATE_LIMIT_FLAG: True,
+        OVERRIDE_CUSTOMER_GROUP_BY_LIMIT_FLAG: False,
     }
 
     def __init__(self, app_name, environment, instance_id, **kwargs):
